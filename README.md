@@ -2,57 +2,52 @@
 
 # Autonomous Vision Enterprise
 
-**Local video perception for detection, tracking and sensor replay.**
+**Local video analysis, multi-object tracking and recorded sensor workflows.**
 
-Autonomous Vision Enterprise processes recorded video on a workstation, assigns track IDs across frames, and exposes annotated output in a browser. The project also includes pipelines for reviewing inference results, evaluating model candidates and replaying recorded radar and thermal inputs.
+Autonomous Vision Enterprise (AVE) turns recorded RGB video and sensor measurements into detections, temporary track IDs, browser previews and reviewable evidence. The Mac build runs inference locally using YOLO/PyTorch or ONNX Runtime. Separate workflows handle model evaluation, calibrated thermal data, radar replay and local job recovery.
 
-## See it in action
+[Demo gallery](#demo-gallery) · [Capabilities](#capabilities) · [Use cases](#use-cases) · [All 213 commands](FEATURES.md) · [Validation and limits](WORKFLOWS.md)
 
-[![Pedestrian detections and track IDs on a recorded street scene](tracking.jpg)](tracking-demo.mp4)
+## Demo gallery
 
-[Watch the 12-second tracking demo](tracking-demo.mp4) · [Live panel screenshot](dashboard.jpg) · [Demo footage credit](THIRD_PARTY_NOTICES.md)
+[![YOLO pedestrian detection and tracking in a recorded street scene](tracking.jpg)](tracking-demo.mp4)
 
-The tracking clip was rendered by AVE v0.206.0 using YOLO on an Apple M4. The dashboard screenshot shows playback of the same public test footage.
+| Workflow | Image | Video | What you’ll see |
+| --- | --- | --- | --- |
+| YOLO detection and tracking | [Frame capture](tracking.jpg) | [12-second demo](tracking-demo.mp4) | Actual inference, bounding boxes, temporary track IDs and trails on CC0 test footage. |
+| ONNX Runtime CPU inference | [Frame capture](onnx.jpg) | [6-second demo](onnx-demo.mp4) | A separate run of the exported ONNX model on the same recorded scene. |
+| Browser monitoring | [Application screenshot](dashboard.jpg) | [Annotated playback](tracking-demo.mp4) | The browser captures frame freshness, track counts and timing. The clip shows the annotated pipeline output. |
+| Radiometric thermal replay | [RGB–thermal view](thermal.jpg) | [12-second replay](thermal-demo.mp4) | Twelve aligned IGNITE samples rendered with a fixed Celsius color scale. |
+| Radar replay and 3D tracking | [Result card](radar.jpg) | [9-second walkthrough](radar-demo.mp4) | Measured pairing and filter results from two recorded radar experiments. |
+| Training, evaluation and export | [Result card](models.jpg) | [9-second walkthrough](models-demo.mp4) | Measured results from the local training and ONNX export workflow. |
+| Verified backup and recovery | [Result card](recovery.jpg) | [9-second walkthrough](recovery-demo.mp4) | The recorded job backup, new-path restore and rejection checks. |
 
-[![Aligned RGB and radiometric thermal frames from a recorded IGNITE sequence](thermal.jpg)](thermal-demo.mp4)
+Result cards summarize measured runs. The RGB clips are direct application renders, and the thermal clip presents recorded measurements. [Dataset and media credits](THIRD_PARTY_NOTICES.md)
 
-[Watch the RGB–thermal replay](thermal-demo.mp4). Twelve recorded samples are displayed with a fixed Celsius color scale. [Dataset and credit](THIRD_PARTY_NOTICES.md)
+## Capabilities
 
-## What the build demonstrates
-
-| Workflow | Evidence from the local build |
+| Area | What the application does |
 | --- | --- |
-| RGB detection and tracking | YOLO and ONNX Runtime each processed all 795 frames of a separate recorded-video test. |
-| Local monitoring | The browser panel served a real annotated MJPEG stream with both backends. |
-| Radar and RGB replay | Ten synchronized camera–radar pairs played through the local dashboard. |
-| Thermal processing | Published blackbody reference measurements were used to fit a calibration and evaluate three held-out readings. |
-| Model development | Small training and fine-tuning runs produced weights and supported local evaluation and ONNX export. |
-| Recovery | Local job backup, verification and restore were exercised with recorded data. |
+| **Input and replay** | Reads local videos and recorded sensor streams. Associates data with source IDs and timestamps for replay, ordering and source-level diagnostics. Includes camera and network video adapters whose acceptance depends on the installation. |
+| **Detection and tracking** | Runs configured detectors, filters classes, links detections across frames, maintains temporary track IDs and renders annotated video. Evaluates identity continuity and detection quality against labels when available. |
+| **Monitoring** | Serves a local browser panel and annotated MJPEG streams. Reports source readiness, age of the most recent frame, track counts and inference timing. |
+| **Thermal processing** | Reads radiometric measurements, applies temperature calibration, aligns them with recorded RGB and supports thermal regions, threshold events and evidence export. |
+| **Radar and fusion** | Reads recorded radar measurements, pairs them with camera frames, projects points into camera coordinates and evaluates sensor support and temporal 3D estimates. Fusion candidates have a separate quality gate. |
+| **Records and review** | Indexes local recording segments, replays inference, exports selected evidence and builds model error review queues. Human decisions and dataset approval follow separate workflows. |
+| **Model lifecycle** | Checks datasets, runs training from a small architecture or fine-tuning, evaluates model candidates, exports artifacts for ONNX Runtime and tracks promotion decisions. |
+| **Operations and reliability** | Checks readiness, storage and runtime metrics, verifies SQLite backups, restores jobs into new databases, and evaluates evidence integrity and sustained-operation logs. |
 
-The v0.206.0 Mac validation run passed **2,368 automated tests**. Sensor results shown here come from recorded data and published measurements. Live physical sensors and site deployment require their own acceptance runs.
+[Full feature reference with all 213 command descriptions and execution status](FEATURES.md)
 
-## Project access
+## Use cases
 
-This repository presents the project through public demonstrations and technical summaries. The application source, installation packages and model weights are distributed separately. For inquiries, use the [maintainer’s GitHub profile](https://github.com/kaandevs-ops).
+- **Edge AI and offline video review.** Inspect detections and track continuity on a workstation. Export an annotated clip for review.
+- **Sensor research.** Reproduce RGB–radar pairing and thermal alignment from recorded datasets before connecting deployment hardware.
+- **Model QA.** Compare a detector or tracker candidate on labeled data and review errors before promotion.
+- **Operational QA.** Verify local recovery, output checksums and service health as part of a deployment rehearsal.
 
-[Showcase notice](LICENSE) · [Media attribution](THIRD_PARTY_NOTICES.md)
+## Verified scope
 
-## Where it fits
+On Apple M4, YOLO and ONNX Runtime each processed all **795 frames** of a separate real-video run with **zero drops** and **zero inference restarts**. The full regression suite passed **2,368 tests**. The broader CLI inventory records real-input execution for **209 commands** and identifies four review commands awaiting independent decisions. The recorded radar fusion test did not show an accuracy gain, and physical site deployments require separate validation. [Detailed verification and limits](WORKFLOWS.md)
 
-- **Offline video review** for inspecting detections and track continuity across recorded footage.
-- **Edge AI prototyping** for testing a local video pipeline and comparing deployment backends.
-- **Thermal and radar research** for checking time alignment, calibration and recorded sensor replay.
-- **Model and operational QA** for checking dataset inputs, model exports, failure cases and local recovery.
-
-[Detailed workflows and validation limits](WORKFLOWS.md)
-
-## Engineering walkthroughs
-
-These short visual summaries use measured local results. The dashboard image above
-is a screenshot from the running application.
-
-| Recorded workflow | Preview | Walkthrough |
-| --- | --- | --- |
-| Radar replay and 3D filter | [Result card](radar.jpg) | [9-second walkthrough](radar-demo.mp4) |
-| Model training and ONNX export | [Result card](models.jpg) | [9-second walkthrough](models-demo.mp4) |
-| Verified local backup and restore | [Result card](recovery.jpg) | [9-second walkthrough](recovery-demo.mp4) |
+This public repository contains documentation and demonstration media. Application source, model weights and installation packages are distributed separately. [Maintainer](https://github.com/kaandevs-ops) · [Rights notice](LICENSE) · [Third-party credits](THIRD_PARTY_NOTICES.md)
